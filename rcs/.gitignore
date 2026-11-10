@@ -14,3 +14,7 @@ htmlcov
 *.gch
 patricks-crap
 .DS_Store
+
+**/.claude/settings.local.json
+commit_msg
+.ideas

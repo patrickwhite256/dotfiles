@@ -53,7 +53,8 @@ Plugin 'OmniSharp/omnisharp-vim'
 " Plugin 'Decodetalkers/csharpls-extended-lsp.nvim'
 Plugin 'jlcrochet/vim-cs'
 Plugin 'rust-lang/rust.vim'
-
+Plugin 'OXY2DEV/markview.nvim'
+Plugin 'iamcco/markdown-preview.nvim'
 
 call vundle#end()
 
@@ -77,7 +78,7 @@ set softtabstop=4
 set autoindent
 set smartindent
 set nowrap
-set relativenumber
+" set relativenumber
 
 "there are a lot of these... i should probably make a list
 autocmd FileType javascript setlocal shiftwidth=2 softtabstop=2 tabstop=2
@@ -361,3 +362,6 @@ highlight DiffDelete guifg=#ff9eb8 ctermfg=211
 highlight GitGutterChangeDelete guifg=#ff9eb8 ctermfg=211
 " 'dirtyblonde' from badwolf
 highlight DiffChange guifg=#f4cf86 ctermfg=222
+
+" markdown-preview config
+let g:mkdp_auto_start = 1

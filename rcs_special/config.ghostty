@@ -1,6 +1,6 @@
 theme = Nord
 font-family = InconsolataGo Nerd Font Mono
-font-size = 10
+font-size = 13
 font-thicken = true
 cursor-style = block
 window-decoration = false

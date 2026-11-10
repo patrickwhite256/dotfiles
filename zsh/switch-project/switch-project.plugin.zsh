@@ -17,7 +17,7 @@ sp() {
     if [[ $(echo "$projects" | wc -l ) -eq 1 ]]; then
         cd $projects
     else
-        cd $(echo "$projects" | pick)
+        cd $(echo "$projects" | fzf)
     fi
 }
 

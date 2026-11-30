@@ -28,13 +28,37 @@ TMUX_POWERLINE_DEFAULT_RIGHTSIDE_SEPARATOR=${TMUX_POWERLINE_DEFAULT_RIGHTSIDE_SE
 # See `man tmux` for additional formatting options for the status line.
 # The `format regular` and `format inverse` functions are provided as conveniences
 
+# --- Claude Code activity indicator ------------------------------------------
+# Windows running an active Claude Code session are recolored (and, while
+# working, get a spinner). Per-window state lives in @cc_state, set by
+# ~/.claude/cc-tmux-state.sh; the spinner frame @cc_spin is advanced by the
+# cc_spin segment (added to the right-status segments below).
+#   working -> Claude's turn        (blue  + spinner)
+#   wait    -> needs you (perm/Q)    (orange + "!")
+#   done    -> turn finished, unread (green + "✓"), cleared when you select it
+#   idle    -> your turn / normal
+CC_WORKING_BG='#5e81ac'
+CC_WAIT_BG='#d08770'
+CC_DONE_BG='#a3be8c'
+# Idle pills sit one step above the bar (#3b4252) so their chevrons are visible;
+# matching the bar exactly would draw them in the bar's own colour, i.e. nothing.
+CC_IDLE_BG='#434c5e'
+_cc_glyph='#{?#{==:#{@cc_state},working},#{@cc_spin} ,}#{?#{==:#{@cc_state},wait},! ,}#{?#{==:#{@cc_state},done},✓ ,}'
+# bg/fg expressions: idle falls back to the theme's normal colors. Double-quoted
+# so the shell vars below bake in as literal hex; the #{?...} stays for tmux.
+_cc_bg_win="#{?#{==:#{@cc_state},working},${CC_WORKING_BG},#{?#{==:#{@cc_state},wait},${CC_WAIT_BG},#{?#{==:#{@cc_state},done},${CC_DONE_BG},${CC_IDLE_BG}}}}"
+_cc_fg_win="#{?#{==:#{@cc_state},working},#eceff4,#{?#{==:#{@cc_state},wait},#2e3440,#{?#{==:#{@cc_state},done},#2e3440,${TMUX_POWERLINE_DEFAULT_FOREGROUND_COLOR}}}}"
+_cc_bg_cur="#{?#{==:#{@cc_state},working},${CC_WORKING_BG},#{?#{==:#{@cc_state},wait},${CC_WAIT_BG},${TMUX_POWERLINE_ACTIVE_BACKGROUND_COLOR}}}"
+_cc_fg_cur="#{?#{==:#{@cc_state},working},#eceff4,${TMUX_POWERLINE_ACTIVE_FOREGROUND_COLOR}}"
+# -----------------------------------------------------------------------------
+
 # shellcheck disable=SC2128
 if [ -z "$TMUX_POWERLINE_WINDOW_STATUS_CURRENT" ]; then
 	TMUX_POWERLINE_WINDOW_STATUS_CURRENT=(
-		"#[bg=$TMUX_POWERLINE_ACTIVE_BACKGROUND_COLOR,fg=$TMUX_POWERLINE_DEFAULT_BACKGROUND_COLOR]"
+		"#[bg=${_cc_bg_cur},fg=$TMUX_POWERLINE_DEFAULT_BACKGROUND_COLOR]"
 		"$TMUX_POWERLINE_DEFAULT_LEFTSIDE_SEPARATOR"
-		"#[bg=$TMUX_POWERLINE_ACTIVE_BACKGROUND_COLOR,fg=$TMUX_POWERLINE_ACTIVE_FOREGROUND_COLOR,bold] [#I#F] #W "
-		"#[bg=$TMUX_POWERLINE_DEFAULT_BACKGROUND_COLOR,fg=$TMUX_POWERLINE_ACTIVE_BACKGROUND_COLOR]"
+		"#[bg=${_cc_bg_cur},fg=${_cc_fg_cur},bold] [#I#F] ${_cc_glyph}#W "
+		"#[bg=$TMUX_POWERLINE_DEFAULT_BACKGROUND_COLOR,fg=${_cc_bg_cur}]"
 		"$TMUX_POWERLINE_DEFAULT_LEFTSIDE_SEPARATOR"
 	)
 fi
@@ -51,8 +75,11 @@ fi
 if [ -z "$TMUX_POWERLINE_WINDOW_STATUS_FORMAT" ]; then
 	TMUX_POWERLINE_WINDOW_STATUS_FORMAT=(
         # "$(format regular)]"
-		"#[bg=$TMUX_POWERLINE_DEFAULT_BACKGROUND_COLOR,fg=$TMUX_POWERLINE_DEFAULT_FOREGROUND_COLOR]"
-		"  [#I#{?window_flags,#F,}] #W "
+		"#[bg=${_cc_bg_win},fg=$TMUX_POWERLINE_DEFAULT_BACKGROUND_COLOR]"
+		"$TMUX_POWERLINE_DEFAULT_LEFTSIDE_SEPARATOR"
+		"#[bg=${_cc_bg_win},fg=${_cc_fg_win}] [#I#{?window_flags,#F,}] ${_cc_glyph}#W "
+		"#[bg=$TMUX_POWERLINE_DEFAULT_BACKGROUND_COLOR,fg=${_cc_bg_win}]"
+		"$TMUX_POWERLINE_DEFAULT_LEFTSIDE_SEPARATOR"
 	)
 fi
 
@@ -124,10 +151,12 @@ fi
 # shellcheck disable=SC1143,SC2128
 if [ -z "$TMUX_POWERLINE_RIGHT_STATUS_SEGMENTS" ]; then
 	TMUX_POWERLINE_RIGHT_STATUS_SEGMENTS=(
+		# Invisible: advances the Claude Code spinner frame (@cc_spin) each interval.
+		"cc_spin ${TMUX_POWERLINE_DEFAULT_BACKGROUND_COLOR} ${TMUX_POWERLINE_DEFAULT_FOREGROUND_COLOR}"
 		#"earthquake 3 0"
 		# "macos_notification_count 29 255"
 		"mailcount #bf5a5a #eceff4"
-		"ssid #434c5e #eceff4 default_separator no_sep_bg_color no_sep_fg_color right_disable"
+		# "ssid #434c5e #eceff4 default_separator no_sep_bg_color no_sep_fg_color right_disable"
 		"ifstat_sys #434c5e #eceff4 default_separator no_sep_bg_color no_sep_fg_color left_disable"
 		# "cpu 240 136"
 		# "load 237 167"
